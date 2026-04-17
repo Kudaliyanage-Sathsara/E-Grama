@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h2>Admin Dashboard</h2>
+            <p class="text-muted">Super Admin overview of residents and service requests.</p>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-secondary">Logout</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-primary h-100">
+            <div class="card-body">
+                <h6 class="card-title">Total Residents</h6>
+                <p class="display-6">{{ total_residents }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success h-100">
+            <div class="card-body">
+                <h6 class="card-title">Total Requests</h6>
+                <p class="display-6">{{ total_requests }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-warning h-100">
+            <div class="card-body">
+                <h6 class="card-title">Request Statuses</h6>
+                {% for status in status_summary %}
+                    <span class="d-block">{{ status['status'].replace('_', ' ').title() }}: {{ status['count'] }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-info h-100">
+            <div class="card-body">
+                <h6 class="card-title">Top Districts</h6>
+                {% for district in top_districts %}
+                    <span class="d-block">{{ district['district_name'] }}: {{ district['resident_count'] }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Service Requests</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_requests %}
+                    <div class="table-responsive">
+                        <table class="table table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Resident</th>
+                                    <th>Service</th>
+                                    <th>Status</th>
+                                    <th>District</th>
+                                    <th>GN Area</th>
+                                    <th>Applied Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in recent_requests %}
+                                    <tr>
+                                        <td>{{ request.service_id }}</td>
+                                        <td>{{ request.full_name }}</td>
+                                        <td>{{ request.service_type.replace('_', ' ').title() }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if request.status == 'completed' else 'warning' if request.status == 'approved' else 'info' }}">
+                                                {{ request.status.replace('_', ' ').title() }}
+                                            </span>
+                                        </td>
+                                        <td>{{ request.district_name }}</td>
+                                        <td>{{ request.gn_area_name }}</td>
+                                        <td>{{ request.apply_date }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="p-4 text-muted">No recent requests found.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Service Type Breakdown</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for service in service_counts %}
+                        <div class="col-md-4 mb-3">
+                            <div class="border rounded p-3 h-100">
+                                <strong>{{ service['service_type'].replace('_', ' ').title() }}</strong>
+                                <div class="fs-4">{{ service['count'] }}</div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

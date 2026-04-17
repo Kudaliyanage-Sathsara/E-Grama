@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Resident Dashboard</h2>
+            <div>
+                <a href="{{ url_for('resident.request_service') }}" class="btn btn-primary me-2">Request Service</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-secondary">Logout</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if resident %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Profile Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Full Name:</strong> {{ resident.full_name }}</p>
+                        <p><strong>Name with Initials:</strong> {{ resident.name_with_initials }}</p>
+                        <p><strong>NIC:</strong> {{ resident.nic }}</p>
+                        <p><strong>Date of Birth:</strong> {{ resident.date_of_birth }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Gender:</strong> {{ resident.gender }}</p>
+                        <p><strong>Mobile:</strong> {{ resident.mobile_no or 'Not provided' }}</p>
+                        <p><strong>Address:</strong> {{ resident.address }}</p>
+                        <p><strong>GN Area:</strong> {{ resident.gn_area_name }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>My Service Requests</h5>
+            </div>
+            <div class="card-body">
+                {% if requests %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Service Type</th>
+                                <th>Status</th>
+                                <th>Applied Date</th>
+                                <th>GN Area</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request in requests %}
+                            <tr>
+                                <td>{{ request.service_type.replace('_', ' ').title() }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if request.status == 'completed' else 'warning' if request.status == 'approved' else 'info' }}">
+                                        {{ request.status.replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                                <td>{{ request.apply_date }}</td>
+                                <td>{{ request.gn_area_name }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewRequest({{ request.service_id }})">View</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No service requests found. <a href="{{ url_for('resident.request_service') }}">Submit your first request</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewRequest(serviceId) {
+    // TODO: Implement view request details
+    alert('View request details for ID: ' + serviceId);
+}
+</script>
+{% endblock %}
